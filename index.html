@@ -264,7 +264,7 @@ footer h5{font-family:'Times New Roman',Times,serif;font-size:16px;color:#fff;ma
 <!-- BOSH SAHIFA -->
 <div id="home">
   <header class="top"><div class="wrap">
-    <a class="brand" href="#home"><span class="logo">KRK</span><span><b>Kasbiy rivojlaniş kuni</b><br><small>Qöşköpir tumani taʼlim bölimi</small></span></a>
+    <a class="brand" href="#home"><span class="logo" role="img" aria-label="KRK"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="#fff" fill-opacity=".28"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v6"/></svg></span><span><b>Kasbiy rivojlaniş kuni</b><br><small>Qöşköpir tumani taʼlim bölimi</small></span></a>
     <nav class="nav"><a href="#home">Boş sahifa</a><a href="#sched">📅 Jadval</a><a href="#board">🏆 Natijalar</a><a href="#foot">✉ Aloqa</a><a class="cta" href="#start">Testni boşlaş</a></nav>
   </div><div class="mnav"><a href="#home">Boş sahifa</a><a href="#sched">📅 Jadval</a><a href="#board">🏆 Natijalar</a><a href="#foot">✉ Aloqa</a></div></header>
 
@@ -1092,6 +1092,71 @@ function umReturnToPortal(e) {
   footer a:hover, .f-links a:hover {
     color: #38bdf8 !important;
   }
+}
+</style>
+<style id="krk-fix">
+/* qoida: barça matn Times New Roman */
+html body, html body :is(*,#_), html body :is(*,#_)::before, html body :is(*,#_)::after, html body :is(*,#_)::placeholder{font-family:'Times New Roman',Times,serif !important}
+@media screen {
+  /* belgi va yuqori tugma */
+  .top .logo{width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#06b6d4);box-shadow:0 8px 18px -6px rgba(59,130,246,.7)}
+  .top .logo svg{width:28px;height:28px}
+  .nav a.cta{color:#1a1203 !important;white-space:nowrap;background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+  .nav a.cta:hover{color:#000 !important}
+  /* tanlangan öqituvçi */
+  .tsel{background:linear-gradient(135deg,rgba(99,102,241,.28),rgba(14,165,233,.18));border-color:#818cf8}
+  .tsel b{color:#fff}.tsel span{color:#cbd5e1}
+  input:not([type]){background:rgba(15,23,42,.85);border-color:rgba(255,255,255,.16);color:#fff}
+  .resume{background:rgba(120,83,9,.35);border-color:#d97706}
+  /* töq fondagi bloklar */
+  .kc,.srow,.bstats div,.qcard,.qside,.qfoot,.rcard,.rv,.mbox,.ring div,.rstats div,.rwho{background:#111a30;border-color:rgba(255,255,255,.1);color:#f1f5f9}
+  .kc.first{border-color:#f59e0b}.kl .ki{border-color:rgba(255,255,255,.08)}.ki.go:hover{background:rgba(99,102,241,.2)}
+  .kc .kd span{color:#fff !important}.ki i{background:#4f46e5}
+  .ki .tg.ok{background:#14532d;color:#bbf7d0 !important}.ki .tg.no{background:#7f1d1d;color:#fecaca !important}
+  .miss{background:rgba(127,29,29,.35) !important;border-color:#f87171 !important;color:#fecaca !important}
+  .miss h3{color:#fecaca !important}
+  .srow.on{border-color:#34d399}.srow.wait{background:#2a1522;border-color:#f87171}
+  .srow .n{background:#4f46e5}.srow.on .n{background:#15803d}.srow.past .n{background:#475569}
+  .srow .dt{color:#93c5fd}
+  .badge.b-on{background:#14532d !important;color:#bbf7d0 !important}
+  .badge.b-up{background:#1e3a8a !important;color:#dbeafe !important}
+  .badge.b-past{background:#334155 !important;color:#e2e8f0 !important}
+  .badge.b-wait{background:#7f1d1d !important;color:#fecaca !important}
+  .bstats b,.rstats b,.ring div,.brow b{color:#fff}
+  .brow .no{background:#334155;color:#fff !important}
+  .brow .no.g1{background:#fbbf24;color:#1a1203 !important}.brow .no.g2{background:#e2e8f0;color:#0f172a !important}.brow .no.g3{background:#fdba74;color:#431407 !important}
+  .brow small{color:#94a3b8}
+  /* mayda izohlar va PIN közi */
+  .ki small,.srow small,.srow .tt small,.rcard div[style*="--mut"],.rcard .mut{color:#a5b4d0 !important}
+  .rcard>div:not([class]){color:#cbd5e1}
+  .pinbox button{color:#e2e8f0}
+  /* test oynasi */
+  .qtext{color:#f8fafc}.qno{color:#a5b4fc}
+  .opt{background:#0b1326;border-color:rgba(255,255,255,.16);color:#f1f5f9}
+  .opt span{color:#f1f5f9 !important}
+  .opt:hover{background:#18234a;border-color:#818cf8}
+  .opt.sel{background:#2a2f77;border-color:#a5b4fc}
+  .opt .rd{background:transparent;border-color:#94a3b8}.opt.sel .rd{border-color:#fff;background:radial-gradient(circle,#fff 0 45%,transparent 50%)}
+  .info{background:#10294d;color:#e2e8f0}
+  .nv{background:#0b1326;border-color:rgba(255,255,255,.2);color:#e2e8f0}
+  .nv.done{background:#6366f1;border-color:#6366f1;color:#fff}.nv.cur{border-color:#a5b4fc;box-shadow:0 0 0 3px #111a30,0 0 0 5px #a5b4fc}
+  .legend i{background:#0b1326;border-color:#94a3b8}.legend i.d{background:#6366f1;border-color:#6366f1}.legend i.c{border-color:#a5b4fc}
+  .who{border-color:rgba(255,255,255,.1)}.who b{color:#fff}
+  /* natija va tahlil */
+  .ro{border-color:rgba(255,255,255,.14);color:#e2e8f0}
+  .ro.c{background:#123d2a;border-color:#34d399;color:#bbf7d0}.ro.w{background:#451a22;border-color:#f87171;color:#fecaca}
+  .rv.ok{border-left-color:#34d399}.rv.bad{border-left-color:#f87171}.rv.no{border-left-color:#94a3b8}
+  .verdict.ok{background:#14532d;color:#bbf7d0}.verdict.bad{background:#7f1d1d;color:#fecaca}
+  #review h3{color:#fff}
+}
+@media screen and (max-width:560px){
+  .top .wrap{gap:9px;padding:0 12px}
+  .brand{gap:9px;min-width:0}.brand b{font-size:15px}
+  .nav a.cta{font-size:13px;padding:9px 11px;margin-left:0}
+}
+@media screen and (max-width:360px){
+  .qlayout{grid-template-columns:minmax(0,1fr)}
+  .qbtns{flex-wrap:wrap}.qbtns .btn{flex:1 1 100%;min-width:0}
 }
 </style>
 </body>
