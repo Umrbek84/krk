@@ -1099,7 +1099,8 @@ function umReturnToPortal(e) {
 </style>
 <style id="krk-fix">
 /* qoida: barça matn Times New Roman */
-html body, html body :is(*,#_), html body :is(*,#_)::before, html body :is(*,#_)::after, html body :is(*,#_)::placeholder{font-family:'Times New Roman',Times,serif !important}
+/* fa-* ikonkalariga ta'sir qilmasligi uchun *::before ishlatilmaydi */
+html body, html body :is(*,#_):not([class*='fa-']), html body :is(*,#_)::placeholder{font-family:'Times New Roman',Times,serif !important}
 @media screen {
   /* belgi va yuqori tugma */
   .top .logo{width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#06b6d4);box-shadow:0 8px 18px -6px rgba(59,130,246,.7)}
