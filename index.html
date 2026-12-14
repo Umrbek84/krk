@@ -440,7 +440,23 @@ const L = ['A','B','C','D'], KEY = 'krk_state_v1';
 let S = null, tick = null, lastT = 0, sending = false, RES = null, tests = [], BOARD = [], BN = 30, TCH = [], SEL = null;
 
 function show(id){ ['home','quiz','sending','result','review'].forEach(x => $(x).classList.toggle('hide', x !== id)); window.scrollTo(0,0); }
-function api(body){ return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r => r.json()); }
+async function fetchJson(url, opts, retries=2){
+  for (let a=0; a<=retries; a++){
+    const ctrl = typeof AbortController!=='undefined' ? new AbortController() : null;
+    const tm = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+    try{
+      const res = await fetch(url, ctrl ? Object.assign({}, opts, {signal:ctrl.signal}) : opts);
+      if (tm) clearTimeout(tm);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }catch(e){
+      if (tm) clearTimeout(tm);
+      if (a === retries) throw e;
+      await new Promise(r => setTimeout(r, 600 * (a + 1)));
+    }
+  }
+}
+function api(body){ return fetchJson(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}); }
 function shuf(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function hms(s){ s=Math.max(0,Math.round(s)); const p=n=>n<10?'0'+n:''+n; return (s>=3600?p(Math.floor(s/3600))+':':'')+p(Math.floor(s%3600/60))+':'+p(s%60); }
@@ -451,7 +467,7 @@ function err(m){ $('fErr').textContent = m || ''; }
 async function init(){
   if (!API || API.indexOf('PASTE') >= 0){ $('fTest').innerHTML='<option value="">Sayt sozlanmagan (config.js)</option>'; err('config.js ichiga Apps Script manzilini qöying.'); return; }
   try{
-    const [r, t] = await Promise.all([fetch(API + '?action=tests').then(x => x.json()), fetch(API + '?action=teachers').then(x => x.json()).catch(() => ({success:false}))]);
+    const [r, t] = await Promise.all([fetchJson(API + '?action=tests'), fetchJson(API + '?action=teachers').catch(() => ({success:false}))]);
     if (!r.success) throw new Error(r.msg);
     tests = r.data; TCH = (t && t.success) ? t.data : [];
     $('orgWrap').classList.toggle('hide', TCH.length > 0); $('pickWrap').classList.toggle('hide', !TCH.length); initPick();
@@ -736,7 +752,7 @@ function showReview(){
 /* ---------- natijalar boʻlimi ---------- */
 async function loadBoard(){
   try{
-    const r = await (await fetch(API + '?action=results')).json();
+    const r = await fetchJson(API + '?action=results');
     if (!r.success) throw new Error(r.msg);
     BOARD = r.data;
     const fans = [...new Set(BOARD.map(x => x.test))].sort();
