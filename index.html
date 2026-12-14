@@ -443,7 +443,7 @@ function show(id){ ['home','quiz','sending','result','review'].forEach(x => $(x)
 async function fetchJson(url, opts, retries=2){
   for (let a=0; a<=retries; a++){
     const ctrl = typeof AbortController!=='undefined' ? new AbortController() : null;
-    const tm = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+    const tm = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
     try{
       const res = await fetch(url, ctrl ? Object.assign({}, opts, {signal:ctrl.signal}) : opts);
       if (tm) clearTimeout(tm);
@@ -452,7 +452,7 @@ async function fetchJson(url, opts, retries=2){
     }catch(e){
       if (tm) clearTimeout(tm);
       if (a === retries) throw e;
-      await new Promise(r => setTimeout(r, 600 * (a + 1)));
+      await new Promise(r => setTimeout(r, 800 * (a + 1)));
     }
   }
 }
@@ -463,18 +463,53 @@ function hms(s){ s=Math.max(0,Math.round(s)); const p=n=>n<10?'0'+n:''+n; return
 function togglePin(){ const p=$('fPin'); p.type = p.type==='password' ? 'text' : 'password'; }
 function err(m){ $('fErr').textContent = m || ''; }
 
+function syncStates(arr){
+  const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return (arr || []).map(t => {
+    if (t.closed) return t;
+    const d = pdate(t.opens);
+    if (!d) return t;
+    const op = d <= t0;
+    return Object.assign({}, t, {open: op, state: op ? 'open' : 'upcoming'});
+  });
+}
+function applyData(ts, tc, preserveSel){
+  tests = ts || [];
+  if (tc && tc.length){
+    const hadDir = preserveSel && $('fDir').value;
+    TCH = tc;
+    $('orgWrap').classList.toggle('hide', TCH.length > 0);
+    $('pickWrap').classList.toggle('hide', !TCH.length);
+    if (!hadDir) initPick();
+  }
+  if (TCH.length) $('fName').placeholder = 'Familiya yoki ismingizni yozing'; else $('fName').placeholder = 'Familiya Ism Şarif';
+  buildTests(); drawSched();
+}
+
 /* ---------- boshlanish ---------- */
 async function init(){
   if (!API || API.indexOf('PASTE') >= 0){ $('fTest').innerHTML='<option value="">Sayt sozlanmagan (config.js)</option>'; err('config.js ichiga Apps Script manzilini qöying.'); return; }
+  let booted = false;
+  try{
+    const c = JSON.parse(localStorage.getItem('krk_boot_v1') || 'null');
+    if (c && Array.isArray(c.tests) && c.tests.length){ applyData(syncStates(c.tests), c.teachers || [], false); booted = true; }
+  }catch(e){}
+  if (!booted){
+    try{
+      const b = await fetch('bootstrap.json').then(x => x.ok ? x.json() : null);
+      if (b && Array.isArray(b.tests) && b.tests.length){ applyData(syncStates(b.tests), b.teachers || [], false); booted = true; }
+    }catch(e){}
+  }
+  loadBoard();
   try{
     const [r, t] = await Promise.all([fetchJson(API + '?action=tests'), fetchJson(API + '?action=teachers').catch(() => ({success:false}))]);
     if (!r.success) throw new Error(r.msg);
-    tests = r.data; TCH = (t && t.success) ? t.data : [];
-    $('orgWrap').classList.toggle('hide', TCH.length > 0); $('pickWrap').classList.toggle('hide', !TCH.length); initPick();
-    if (TCH.length) $('fName').placeholder = 'Familiya yoki ismingizni yozing'; else $('fName').placeholder = 'Familiya Ism Şarif';
-    buildTests(); drawSched();
-  }catch(e){ $('fTest').innerHTML='<option value="">Yuklab bölmadi</option>'; err('Maʼlumotlarni yuklab bölmadi. Sahifani yangilang.'); }
-  loadBoard();
+    const tc = (t && t.success && Array.isArray(t.data) && t.data.length) ? t.data : TCH;
+    applyData(r.data, tc, booted);
+    try{ localStorage.setItem('krk_boot_v1', JSON.stringify({tests:r.data, teachers:tc, ts:Date.now()})); }catch(e){}
+  }catch(e){
+    if (!booted){ $('fTest').innerHTML='<option value="">Yuklab bölmadi</option>'; err('Maʼlumotlarni yuklab bölmadi. Sahifani yangilang.'); }
+  }
   try{
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (s && s.token && s.qs){
