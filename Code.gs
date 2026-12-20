@@ -7,14 +7,13 @@
  *   <Test nomi> har bir test alohida varaq. Ustunlar:
  *               A №  | B Savol | C A | D B | E C | F D | G Toʻgʻri javob (matn yoki A/B/C/D) | H Ball (ixtiyoriy, boʻsh = 1)
  *   Natijalar   natijalar jadvali (avtomatik toʻldiriladi)
- *   Javoblar    har bir urinishning batafsil javoblari (admin panel uchun)
+ *   Javoblar    har bir urinishning batafsil javoblari 
  *
  * Ishga tushirish: setup() funksiyasini bir marta ishga tushiring, soʻng
  * Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
  */
 
 const SPREADSHEET_ID = '';   // Jadvalga bogʻlangan (Extensions → Apps Script) skriptda boʻsh qoldiring
-const ADMIN_PIN = 'PIN-NI-SHU-YERGA-YOZING';    // Haqiqiy PIN faqat Apps Script ichida saqlanadi, repoga yozilmaydi
 const SERVICE = ['Testlar', 'PIN_Codes', 'Natijalar', 'Javoblar'];
 const SESSION_HOURS = 6;
 
@@ -35,9 +34,6 @@ function route_(p) {
       case 'tests': return { success: true, data: listTests_(true) };
       case 'start': return start_(p);
       case 'submit': return submit_(p);
-      case 'adminList': return adminList_(p);
-      case 'adminAttempt': return adminAttempt_(p);
-      case 'adminDelete': return adminDelete_(p);
       default: return { success: true, msg: 'KRK API ishlayapti' };
     }
   } catch (err) {
@@ -202,57 +198,6 @@ function submit_(p) {
   }
   cache.put('d_' + p.token, '1', SESSION_HOURS * 3600);
   return { success: true, right: right, total: qs.length, score: score, max: max, percent: percent, verdict: verdict, time: timeStr, review: review };
-}
-
-// ---------------------------------------------------------------- ADMIN PANEL
-function adminCheck_(p) {
-  if (t_(p.pin) !== t_(ADMIN_PIN)) throw new Error('Admin PIN-kod notoʻgʻri!');
-}
-function stampText_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, ss_().getSpreadsheetTimeZone(), 'dd.MM.yyyy HH:mm:ss');
-  return String(v);
-}
-
-function adminList_(p) {
-  adminCheck_(p);
-  var sh = ss_().getSheetByName('Javoblar');
-  if (!sh || sh.getLastRow() < 2) return { success: true, data: [] };
-  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
-  var out = rows.map(function (r) {
-    return { id: String(r[0]), stamp: stampText_(r[1]), name: r[2], region: r[3], org: r[4], test: r[5], score: r[6], max: r[7], percent: r[8], time: String(r[9]), cheats: r[10] };
-  }).reverse();
-  return { success: true, data: out };
-}
-
-function adminAttempt_(p) {
-  adminCheck_(p);
-  var sh = ss_().getSheetByName('Javoblar');
-  if (!sh || sh.getLastRow() < 2) throw new Error('Urinish topilmadi');
-  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 13).getValues(), r = null;
-  for (var i = 0; i < rows.length; i++) { if (String(rows[i][0]) === String(p.id)) { r = rows[i]; break; } }
-  if (!r) throw new Error('Urinish topilmadi');
-  return {
-    success: true,
-    info: { stamp: stampText_(r[1]), name: r[2], region: r[3], org: r[4], test: r[5], score: r[6], max: r[7], percent: r[8], time: String(r[9]), cheats: r[10] },
-    answers: JSON.parse(r[11] || '{}'),
-    times: JSON.parse(r[12] || '{}'),
-    questions: loadQuestions_(r[5])
-  };
-}
-
-function adminDelete_(p) {
-  adminCheck_(p);
-  var ss = ss_(), done = 0;
-  var j = ss.getSheetByName('Javoblar'), n = ss.getSheetByName('Natijalar');
-  if (j && j.getLastRow() > 1) {
-    var ids = j.getRange(2, 1, j.getLastRow() - 1, 1).getValues();
-    for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(p.id)) { j.deleteRow(i + 2); done++; }
-  }
-  if (n && n.getLastRow() > 1) {
-    var nid = n.getRange(2, 14, n.getLastRow() - 1, 1).getValues();
-    for (var k = nid.length - 1; k >= 0; k--) if (String(nid[k][0]) === String(p.id)) n.deleteRow(k + 2);
-  }
-  return { success: true, deleted: done };
 }
 
 // ---------------------------------------------------------------- yordamchi funksiyalar (qoʻlda ishga tushiriladi)
