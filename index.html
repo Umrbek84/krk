@@ -785,15 +785,24 @@ function showReview(){
 }
 
 /* ---------- natijalar boʻlimi ---------- */
+function showBoard(data){
+  BOARD = data;
+  const sel = $('bFan').value;
+  const fans = [...new Set(BOARD.map(x => x.test))].sort();
+  $('bFan').innerHTML = '<option value="">Barça fanlar</option>' + fans.map(f => `<option>${esc(f)}</option>`).join('');
+  $('bFan').value = fans.includes(sel) ? sel : '';
+  drawBoard();
+}
 async function loadBoard(){
+  /* oxirgi körilgan natijalar darhol çiqadi, yangisi kelgaç almaşadi */
+  let cached = false;
+  try{ const c = JSON.parse(localStorage.getItem('krk_board')); if (c && c.length){ showBoard(c); cached = true; } }catch(e){}
   try{
     const r = await fetchJson(API + '?action=results');
     if (!r.success) throw new Error(r.msg);
-    BOARD = r.data;
-    const fans = [...new Set(BOARD.map(x => x.test))].sort();
-    $('bFan').innerHTML = '<option value="">Barça fanlar</option>' + fans.map(f => `<option>${esc(f)}</option>`).join('');
-    drawBoard();
-  }catch(e){ $('bRows').innerHTML = '<div class="bempty">Natijalarni yuklab bölmadi.</div>'; }
+    showBoard(r.data);
+    try{ localStorage.setItem('krk_board', JSON.stringify(r.data)); }catch(e){}
+  }catch(e){ if (!cached) $('bRows').innerHTML = '<div class="bempty">Natijalarni yuklab bölmadi.</div>'; }
 }
 function drawBoard(){
   const q = $('bSearch').value.trim().toLowerCase(), f = $('bFan').value, by = $('bSort').value;
