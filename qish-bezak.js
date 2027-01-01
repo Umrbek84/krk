@@ -1,7 +1,7 @@
 /* Qiş bezagi (krk.umamatov.uz): yoğayotgan qor va bezatilgan arça.
-   2027-yil 10-yanvardan boshlab avtomatik o'chadi. */
+   2027-yil 4-yanvar soat 09:00 dan (Toşkent vaqti) avtomatik o'chadi. */
 (function () {
-  var CUTOFF = new Date('2027-01-10T00:00:00+05:00').getTime();
+  var CUTOFF = new Date('2027-01-04T09:00:00+05:00').getTime();
   if (Date.now() >= CUTOFF) return;
   if (document.getElementById('qb-snow')) return;
   var d = document;
@@ -59,4 +59,14 @@
     var scene = d.createElement('div'); scene.id = 'qb-scene'; scene.innerHTML = SCENE;
     footer.parentNode.insertBefore(scene, footer);
   }
+  // Sahifa oçiq turgan bölsa ham belgilangan vaqtda bezak olib taşlanadi
+  function stop() {
+    if (Date.now() < CUTOFF) return;
+    ['qb-snow', 'qb-mini', 'qb-scene', 'qb-side', 'qb-drift'].forEach(function (id) {
+      var el = d.getElementById(id); if (el) el.remove();
+    });
+    st.remove();
+  }
+  setTimeout(stop, CUTOFF - Date.now());
+  d.addEventListener('visibilitychange', stop);
 })();

@@ -261,7 +261,7 @@ footer h5{font-family:'Times New Roman',Times,serif;font-size:16px;color:#fff;ma
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Manrope:wght@600;700;800;900&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#090e1f">
 <style id="qalpoq">
-  /* Qiş mavsumi: logotipda qor qalpog'i. 2027-yil 10-yanvardan keyin avtomat o'chadi. */
+  /* Qiş mavsumi: logotipda qor qalpog'i. 2027-yil 4-yanvar 09:00 dan keyin avtomat o'chadi. */
   .top .logo { position: relative; }
   .top .logo::before {
     content: "";
@@ -284,9 +284,14 @@ footer h5{font-family:'Times New Roman',Times,serif;font-size:16px;color:#fff;ma
 </style>
 <script>
   (function () {
-    var cutoff = new Date('2027-01-10T00:00:00+05:00').getTime();
-    if (Date.now() >= cutoff) {
-      document.documentElement.classList.add('qish-tugadi');
+    var cutoff = new Date('2027-01-04T09:00:00+05:00').getTime();
+    function tugat() {
+      if (Date.now() >= cutoff) document.documentElement.classList.add('qish-tugadi');
+    }
+    tugat();
+    if (Date.now() < cutoff) {
+      setTimeout(tugat, cutoff - Date.now());
+      document.addEventListener('visibilitychange', tugat);
     }
   })();
 </script>
@@ -1255,6 +1260,6 @@ html body, html body :is(*,#_):not([class*='fa-']), html body :is(*,#_)::placeho
   .qbtns{flex-wrap:wrap}.qbtns .btn{flex:1 1 100%;min-width:0}
 }
 </style>
-<script src="qish-bezak.js" defer></script>
+<script src="qish-bezak.js?v=20270101" defer></script>
 </body>
 </html>
